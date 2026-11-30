@@ -45,13 +45,13 @@ select, button {
 }
 
 button {
-    background: #315c43;
-    color: white;
+    background: #f0d9b5;
+    color: black;
     cursor: pointer;
 }
 
 button:hover {
-    background: #244632;
+    background: #513b2d;
 }
 
 .board-container {
@@ -93,4 +93,36 @@ button:hover {
 
 .black-piece {
     background: #222;
+}
+
+/* Interação com o tabuleiro */
+
+.square {
+    cursor: pointer;
+    position: relative;
+}
+
+.piece {
+    pointer-events: none;
+}
+
+.selected {
+    outline: 4px solid #facc15;
+    outline-offset: -4px;
+}
+
+.possible-move::after {
+    content: "";
+    width: 25%;
+    height: 25%;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 50%;
+    position: absolute;
+}
+
+#game-status {
+    font-weight: bold;
+    padding: 10px;
+    background: white;
+    border-radius: 6px;
 }
