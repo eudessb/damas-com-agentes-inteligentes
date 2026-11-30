@@ -23,6 +23,10 @@ python3 play_match_random.py #executar na pasta backed para jogar contra o agent
 python3 -m http.server 5500 #executar na pasta frontend/ para criar um servidor local na porta 5500
 
 http://localhost:5500 #abra no navegador
+
+uvicorn src.api.main:app --reload #executar na pasta backend/ para executar o servidor
+
+localhost:8000/docs #pra ver e testar os endpoints 
 ```
 ## Estrutura do repositório
 
