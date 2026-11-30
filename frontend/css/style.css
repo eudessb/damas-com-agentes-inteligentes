@@ -126,3 +126,36 @@ button:hover {
     background: white;
     border-radius: 6px;
 }
+
+
+/* Aparência das damas */
+
+.piece {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.15s ease;
+}
+
+.king {
+    font-size: clamp(16px, 4vw, 32px);
+}
+
+.white-piece.king {
+    color: #222;
+}
+
+.black-piece.king {
+    color: #facc15;
+}
+
+/* Destaque da seleção */
+
+.selected {
+    outline: 4px solid #facc15;
+    outline-offset: -4px;
+}
+
+.possible-move::after {
+    pointer-events: none;
+}
