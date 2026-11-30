@@ -1,0 +1,116 @@
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+from src.game.game import CheckersGame
+from src.game.board import Board
+
+
+app = FastAPI(
+    title="Damas com Agentes Inteligentes",
+    description="API para o jogo de damas brasileiras",
+    version="1.0.0"
+)
+
+# Permite que o frontend acesse o backend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5500",
+        "http://127.0.0.1:5500"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Partida atual
+game = CheckersGame()
+
+
+class MoveRequest(BaseModel):
+    move_index: int
+
+
+def serialize_move(move):
+    """Converte um movimento ou sequência para JSON."""
+    steps = move if isinstance(move, list) else [move]
+
+    return [
+        {
+            "from": list(step["from"]),
+            "to": list(step["to"]),
+            "capture": (
+                list(step["capture"])
+                if "capture" in step else None
+            )
+        }
+        for step in steps
+    ]
+
+
+def get_game_state():
+    result = game.get_result()
+
+    return {
+        "board": game.board.grid,
+        "current_player": game.current_player,
+        "status": game.status,
+        "winner": result["winner"],
+        "draw_reason": game.draw_reason
+    }
+
+
+@app.get("/")
+def home():
+    return {
+        "message": "API de Damas com Agentes Inteligentes funcionando!"
+    }
+
+
+@app.post("/game/new")
+def new_game():
+    global game
+
+    game = CheckersGame()
+
+    return get_game_state()
+
+
+@app.get("/game/state")
+def get_state():
+    return get_game_state()
+
+
+@app.get("/game/moves")
+def get_moves():
+    moves = game.get_legal_moves()
+
+    return {
+        "moves": [
+            {
+                "id": index,
+                "steps": serialize_move(move)
+            }
+            for index, move in enumerate(moves)
+        ]
+    }
+
+
+@app.post("/game/move")
+def play_move(request: MoveRequest):
+    legal_moves = game.get_legal_moves()
+
+    if request.move_index < 0 or request.move_index >= len(legal_moves):
+        raise HTTPException(
+            status_code=400,
+            detail="Índice de movimento inválido."
+        )
+
+    try:
+        game.play_move(legal_moves[request.move_index])
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+    return get_game_state()
