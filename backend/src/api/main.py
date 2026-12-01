@@ -5,6 +5,7 @@ from pydantic import BaseModel
 
 from src.game.game import CheckersGame
 from src.game.board import Board
+from src.agents.random_agent import RandomAgent
 
 
 app = FastAPI(
@@ -27,6 +28,7 @@ app.add_middleware(
 
 # Partida atual
 game = CheckersGame()
+agent = RandomAgent()
 
 
 class MoveRequest(BaseModel):
@@ -110,7 +112,27 @@ def play_move(request: MoveRequest):
 
     try:
         game.play_move(legal_moves[request.move_index])
+
+        play_agent_turn()
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
 
     return get_game_state()
+
+
+def play_agent_turn():
+    if game.status != "ongoing":
+        return None
+
+    # O agente joga com as peças pretas
+    if game.current_player != Board.BLACK:
+        return None
+
+    move = agent.choose_move(game)
+
+    if move is None:
+        return None
+
+    game.play_move(move)
+
+    return move

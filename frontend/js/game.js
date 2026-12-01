@@ -194,6 +194,7 @@ function handleSquareClick(row, col) {
 async function playMove(moveIndex) {
     try {
         loading = true;
+        statusElement.textContent = "Computador está pensando...";
 
         await apiRequest("/game/move", {
             method: "POST",
