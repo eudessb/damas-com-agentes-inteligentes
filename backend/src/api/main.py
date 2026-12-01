@@ -7,7 +7,6 @@ from src.game.game import CheckersGame
 from src.game.board import Board
 from src.agents.random_agent import RandomAgent
 
-
 app = FastAPI(
     title="Damas com Agentes Inteligentes",
     description="API para o jogo de damas brasileiras",
@@ -29,11 +28,24 @@ app.add_middleware(
 # Partida atual
 game = CheckersGame()
 agent = RandomAgent()
+selected_agent = "random"
+
+def create_agent(agent_name):
+    agents = {
+        "random": RandomAgent, #Greedy, Minimax, MCTS
+    }
+
+    if agent_name not in agents:
+        raise ValueError(f"Agente '{agent_name}' não disponível.")
+
+    return agents[agent_name]()
 
 
 class MoveRequest(BaseModel):
     move_index: int
 
+class NewGameRequest(BaseModel):
+    agent_name:str
 
 def serialize_move(move):
     """Converte um movimento ou sequência para JSON."""
@@ -60,7 +72,8 @@ def get_game_state():
         "current_player": game.current_player,
         "status": game.status,
         "winner": result["winner"],
-        "draw_reason": game.draw_reason
+        "draw_reason": game.draw_reason,
+        "selected_agent": selected_agent
     }
 
 
@@ -72,9 +85,15 @@ def home():
 
 
 @app.post("/game/new")
-def new_game():
-    global game
+def new_game(request: NewGameRequest):
+    global game, agent, selected_agent
 
+    try:
+        agent = create_agent(request.agent_name)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+    selected_agent = request.agent_name
     game = CheckersGame()
 
     return get_game_state()

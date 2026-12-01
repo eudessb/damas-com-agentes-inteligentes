@@ -4,6 +4,7 @@ const API_URL = "http://localhost:8000";
 const boardElement = document.getElementById("board");
 const statusElement = document.getElementById("game-status");
 const newGameButton = document.getElementById("new-game");
+const agentSelect = document.getElementById("agent");
 
 let gameState = null;
 let legalMoves = [];
@@ -221,7 +222,10 @@ async function newGame() {
         newGameButton.disabled = true;
 
         await apiRequest("/game/new", {
-            method: "POST"
+          method: "POST",
+          body: JSON.stringify({
+            agent_name: agentSelect.value
+          })
         });
 
         await loadGame();
