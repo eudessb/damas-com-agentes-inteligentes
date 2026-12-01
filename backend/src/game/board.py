@@ -11,10 +11,7 @@ class Board:
         self.grid = self.create_initial_board()
 
     def create_initial_board(self):
-        board = [
-            [self.EMPTY for _ in range(self.SIZE)]
-            for _ in range(self.SIZE)
-        ]
+        board = [[self.EMPTY for _ in range(self.SIZE)] for _ in range(self.SIZE)]
 
         # Peças pretas nas três primeiras linhas
         for row in range(3):
@@ -36,7 +33,7 @@ class Board:
             self.WHITE: "b",
             self.WHITE_KING: "B",
             self.BLACK: "p",
-            self.BLACK_KING: "P"
+            self.BLACK_KING: "P",
         }
 
         print("  0 1 2 3 4 5 6 7")
@@ -54,3 +51,8 @@ class Board:
 
     def set_piece(self, row, col, piece):
         self.grid[row][col] = piece
+
+    def clone(self):
+        new_board = Board.__new__(Board)
+        new_board.grid = [row[:] for row in self.grid]
+        return new_board
