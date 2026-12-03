@@ -1,0 +1,31 @@
+import math
+
+from game.rules import get_legal_moves
+
+
+class MCTSNode:
+    def __init__(self, board, player, parent=None, move=None) -> None:
+        self.board = board
+        self.player = player
+        self.parent = parent
+        self.move = move
+        self.children = []
+        self.untried_moves = get_legal_moves(board, player)
+        self.visits = 0
+        self.wins = 0
+
+    def is_fully_expanded(self):
+        return len(self.untried_moves) == 0
+
+    def best_child(self, c_param=1.414):
+        best_score = float("-inf")
+        best_filho = None
+        for child in self.children:
+            p1 = child.wins / child.visits
+            p2 = math.sqrt(math.log(self.visits) / child.visits)
+            score = p1 + c_param * (p2)
+
+            if score > best_score:
+                best_filho = child
+                best_score = score
+        return best_filho
