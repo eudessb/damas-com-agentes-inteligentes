@@ -64,6 +64,7 @@ class MCTSAgent(BaseAgent):
         return best_node.move
 
     def _simulate_rollout(self, node_board: MCTSNode, current):
+        """Executa um rollout aleatório a partir de um estado até o fim do jogo"""
         sim_board = node_board.clone()
 
         for _ in range(self.max_rollout_steps):
@@ -79,7 +80,7 @@ class MCTSAgent(BaseAgent):
         return None
 
     def _backpropagate(self, node, winner):
-
+        """Propraga de volta até a raiz, a partir do nó simulado, o resultado da simulação. Atualiza visitas e vitórias"""
         while node is not None:
             node.visits += 1
             if winner is None:
