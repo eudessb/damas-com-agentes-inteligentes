@@ -1,7 +1,7 @@
 import random
 import time
 
-from game.game import CheckersGame, apply_move
+from src.game.game import CheckersGame, apply_move
 
 from src.game.rules import get_legal_moves
 

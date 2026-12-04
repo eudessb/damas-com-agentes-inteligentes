@@ -1,4 +1,4 @@
-from game.board import Board
+from src.game.board import Board
 
 
 def evaluate_board(tabuleiro: Board, player, weights=None):

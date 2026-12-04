@@ -1,6 +1,6 @@
 import math
 
-from game.rules import get_legal_moves
+from src.game.rules import get_legal_moves
 
 
 class MCTSNode:

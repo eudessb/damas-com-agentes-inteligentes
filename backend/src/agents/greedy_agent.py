@@ -1,10 +1,10 @@
 import random
 import time
 
-from base_agent import BaseAgent
-from game.game import CheckersGame, apply_move
+from .base_agent import BaseAgent
+from src.game.game import CheckersGame, apply_move
 
-from backend.src.agents.heuristics import evaluate_board
+from .heuristics import evaluate_board
 
 
 class GreedyAgent(BaseAgent):

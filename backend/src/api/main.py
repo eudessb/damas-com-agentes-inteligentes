@@ -6,9 +6,9 @@ from pydantic import BaseModel
 from src.game.game import CheckersGame
 from src.game.board import Board
 from src.agents.random_agent import RandomAgent
-#from src.agents.greedy_agent import GreedyAgent
+from src.agents.greedy_agent import GreedyAgent
 #from src.agents.minimax_agent import MinimaxAgent
-#from src.agents.mcts_agent import MCTSAgent
+from src.agents.mcts_agent import MCTSAgent
 
 app = FastAPI(
     title="Damas com Agentes Inteligentes",
@@ -36,9 +36,9 @@ selected_agent = "random"
 def create_agent(agent_name):
     agents = {
         "random": RandomAgent,
-        #"greedy": GreedyAgent,
+        "greedy": GreedyAgent,
         #"minimax": MinimaxAgent,
-        #"mcts": MCTSAgent,
+        "mcts": MCTSAgent,
     }
 
     if agent_name not in agents:
