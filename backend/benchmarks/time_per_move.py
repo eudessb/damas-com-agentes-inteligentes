@@ -4,25 +4,25 @@ import copy
 import random
 import statistics
 import time
+import tracemalloc
 
 from pathlib import Path
 
 from src.game.game import CheckersGame
 from src.game.board import Board
+
 from src.agents.random_agent import RandomAgent
 from src.agents.greedy_agent import GreedyAgent
 #from src.agents.minimax_agent import MinimaxAgent
 from src.agents.mcts_agent import MCTSAgent
 
 
-# Agentes atualmente disponíveis.
-# Quando Greedy e MCTS forem implementados, basta adicioná-los.
-# Não adicionamos Minimax enquanto ele não estiver pronto.
+# Todos os agentes participantes do benchmark
 AGENTS = {
     "Random": RandomAgent,
     "Greedy": GreedyAgent,
-    "MCTS": MCTSAgent,
     #"Minimax": MinimaxAgent,
+    "MCTS": MCTSAgent,
 }
 
 
@@ -40,9 +40,6 @@ def generate_positions(
     """
     Gera posições de tabuleiro por meio de partidas
     aleatórias entre dois RandomAgents.
-
-    Todas as posições coletadas são aquelas em que
-    é a vez das peças pretas.
     """
 
     positions = []
@@ -82,11 +79,13 @@ def generate_positions(
 
 def measure_agent(agent_name, agent_class, positions, repetitions=3):
     """
-    Mede o tempo de decisão de um agente em cada posição.
+    Mede o tempo e o pico adicional de memória
+    de cada agente ao escolher uma jogada.
     """
 
     records = []
     times = []
+    memories = []
 
     for position_index, original_game in enumerate(positions, start=1):
 
@@ -98,6 +97,12 @@ def measure_agent(agent_name, agent_class, positions, repetitions=3):
             legal_moves = game.get_legal_moves()
             agent = agent_class()
 
+            # Memória atual antes da decisão.
+            memory_before, _ = tracemalloc.get_traced_memory()
+
+            # Reinicia o pico para esta medição.
+            tracemalloc.reset_peak()
+
             # Mede somente o tempo de decisão.
             start = time.perf_counter()
 
@@ -107,6 +112,15 @@ def measure_agent(agent_name, agent_class, positions, repetitions=3):
 
             elapsed_ms = elapsed * 1000
 
+            # Obtém o pico de memória durante a decisão.
+            _, memory_peak = tracemalloc.get_traced_memory()
+
+            # Calcula o pico adicional em MB.
+            memory_peak_mb = max(
+                0,
+                memory_peak - memory_before
+            ) / (1024 ** 2)
+
             if move not in legal_moves:
                 raise ValueError(
                     f"{agent_name} retornou um movimento inválido "
@@ -114,23 +128,40 @@ def measure_agent(agent_name, agent_class, positions, repetitions=3):
                 )
 
             times.append(elapsed_ms)
+            memories.append(memory_peak_mb)
 
             records.append({
                 "agente": agent_name,
                 "posicao": position_index,
                 "repeticao": repetition,
-                "tempo_ms": elapsed_ms
+                "tempo_ms": elapsed_ms,
+                "memoria_pico_mb": memory_peak_mb
             })
 
-    summary = {
-        "agente": agent_name,
-        "quantidade_medicoes": len(times),
+    # Estatísticas de tempo
+    time_summary = {
         "media_ms": statistics.mean(times),
         "mediana_ms": statistics.median(times),
         "maximo_ms": max(times),
         "desvio_padrao_ms": (
             statistics.stdev(times) if len(times) > 1 else 0
         )
+    }
+
+    # Estatísticas de memória
+    memory_summary = {
+        "memoria_media_mb": statistics.mean(memories),
+        "memoria_maxima_mb": max(memories),
+        "memoria_desvio_padrao_mb": (
+            statistics.stdev(memories) if len(memories) > 1 else 0
+        )
+    }
+
+    summary = {
+        "agente": agent_name,
+        "quantidade_medicoes": len(times),
+        **time_summary,
+        **memory_summary
     }
 
     return records, summary
@@ -144,6 +175,7 @@ def save_results(raw_records, summaries):
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
+    # Resultados individuais
     with open(RAW_FILE, "w", newline="", encoding="utf-8") as file:
 
         writer = csv.DictWriter(
@@ -152,13 +184,15 @@ def save_results(raw_records, summaries):
                 "agente",
                 "posicao",
                 "repeticao",
-                "tempo_ms"
+                "tempo_ms",
+                "memoria_pico_mb"
             ]
         )
 
         writer.writeheader()
         writer.writerows(raw_records)
 
+    # Resumo estatístico
     with open(SUMMARY_FILE, "w", newline="", encoding="utf-8") as file:
 
         writer = csv.DictWriter(
@@ -169,7 +203,10 @@ def save_results(raw_records, summaries):
                 "media_ms",
                 "mediana_ms",
                 "maximo_ms",
-                "desvio_padrao_ms"
+                "desvio_padrao_ms",
+                "memoria_media_mb",
+                "memoria_maxima_mb",
+                "memoria_desvio_padrao_mb"
             ]
         )
 
@@ -189,25 +226,49 @@ def run_benchmark():
     all_records = []
     all_summaries = []
 
-    for agent_name, agent_class in AGENTS.items():
+    # Inicia o monitoramento uma única vez.
+    tracemalloc.start()
 
-        print(f"Medindo {agent_name}...")
+    try:
 
-        records, summary = measure_agent(
-            agent_name,
-            agent_class,
-            positions,
-            repetitions
-        )
+        for agent_name, agent_class in AGENTS.items():
 
-        all_records.extend(records)
-        all_summaries.append(summary)
+            print(f"Medindo {agent_name}...")
+
+            records, summary = measure_agent(
+                agent_name,
+                agent_class,
+                positions,
+                repetitions
+            )
+
+            all_records.extend(records)
+            all_summaries.append(summary)
+
+    finally:
+        # Encerra o monitoramento mesmo se ocorrer um erro.
+        tracemalloc.stop()
 
     save_results(all_records, all_summaries)
 
     print("\nBenchmark concluído!")
+
     print(f"Resultados individuais: {RAW_FILE}")
     print(f"Resumo estatístico: {SUMMARY_FILE}")
+
+    print("\nResumo dos agentes:")
+
+    for summary in all_summaries:
+        print(f"\n{summary['agente']}")
+        print(f"Tempo médio: {summary['media_ms']:.4f} ms")
+        print(
+            f"Memória média: "
+            f"{summary['memoria_media_mb']:.6f} MB"
+        )
+        print(
+            f"Memória máxima: "
+            f"{summary['memoria_maxima_mb']:.6f} MB"
+        )
 
 
 if __name__ == "__main__":

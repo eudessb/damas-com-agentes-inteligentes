@@ -1,23 +1,3 @@
-# Gera o heatmap de confrontos diretos entre os agentes.
-#
-# Uso (a partir da pasta backend/):
-#     python -m benchmarks.confrontos_diretos
-#     python -m benchmarks.confrontos_diretos --csv benchmarks/results/confrontos_diretos.csv
-#     python -m benchmarks.confrontos_diretos --csv dados.csv --saida grafico.png --mostrar
-#
-# Formato esperado do CSV (uma linha por par de agentes):
-#     agente_a,agente_b,vitorias_a,empates,vitorias_b,limite_atingido
-#
-# Leitura do heatmap:
-#     - Cada célula mostra a taxa de vitória do agente da LINHA contra o agente da COLUNA.
-#     - Dentro da célula: a taxa (%) e o placar V-E-D (vitórias, empates, derrotas) da linha.
-#     - Verde = a linha domina a coluna; vermelho = a coluna domina a linha.
-#     - Células cinza = sem partidas (diagonal ou par não disputado).
-# Os agentes são ordenados do mais forte para o mais fraco (pontos totais:
-# vitória = 1, empate = 0,5).
-#
-# Se um mesmo par aparecer em mais de uma linha, os resultados são somados.
-
 import argparse
 import csv
 from collections import defaultdict
