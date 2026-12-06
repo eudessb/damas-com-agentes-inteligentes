@@ -27,6 +27,13 @@ http://localhost:5500 #abra no navegador
 uvicorn src.api.main:app --reload #executar na pasta backend/ para executar o servidor
 
 localhost:8000/docs #pra ver e testar os endpoints 
+
+python -m benchmarks.time_per_move # executar na pasta backend/
+python -m benchmarks.tempo_por_jogada # executar na pasta backend/ gera os gráficos
+
+python -m benchmarks.tournament # executar na pasta backend/
+python -m benchmarks.resumo_torneio # executar na pasta backend/ gera os gráficos 
+python -m benchmarks.confrontos_diretos # executar na pasta backend/ gera os gráficos
 ```
 ## Estrutura do repositório
 
