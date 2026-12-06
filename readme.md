@@ -13,7 +13,6 @@ Agente de IA que joga **Damas (regras brasileiras)** contra um humano ou contra 
 
 ## Como executar
 
-Requer **Python 3.9+** e pytest.
 ```bash
 # Rodar no terminal
 python3 -m pytest -v #executar na pasta backend para executar todos os arquivos de teste/
@@ -40,11 +39,51 @@ python3 -m benchmarks.confrontos_diretos # executar na pasta backend/ gera os gr
 ## Estrutura do repositório
 
 ```
-frontend/
-backend/
-benchmark/
-LICENSE
-readme.md
+.
+├── backend/
+│   ├── benchmarks/
+│   │   ├── confrontos_diretos.py
+│   │   ├── memoria_por_jogada.py
+│   │   ├── resumo_torneio.py
+│   │   ├── tempo_por_jogada.py
+│   │   ├── time_per_move.py
+│   │   └── tournament.py
+│   │
+│   ├── src/
+│   │   ├── agents/
+│   │   │   ├── base_agent.py
+│   │   │   ├── greedy_agent.py
+│   │   │   ├── heuristics.py
+│   │   │   ├── mcts_agent.py
+│   │   │   ├── mcts_node.py
+│   │   │   └── random_agent.py
+│   │   │
+│   │   ├── api/
+│   │   │   └── main.py
+│   │   │
+│   │   └── game/
+│   │       ├── board.py
+│   │       ├── game.py
+│   │       └── rules.py
+│   │
+│   ├── tests/
+│   │   ├── test_agents.py
+│   │   ├── test_game.py
+│   │   └── test_rules.py
+│   │
+│   ├── play_match.py
+│   ├── play_match_random.py
+│   └── requirements.txt
+│
+├── frontend/
+│   ├── css/
+│   │   └── style.css
+│   ├── js/
+│   │   └── game.js
+│   └── index.html
+│
+├── LICENSE
+└── README.md
 ```
 ## Modelagem PEAS e arquitetura do agente
 
@@ -66,7 +105,7 @@ readme.md
 * Uma peça comum só vira dama se **terminar** o lance na última fileira.
 * **Empate:** 20 lances de cada lado só com damas e sem capturas. Perde quem não tem lance legal.
 
-### Heurística (`avaliacao.py`)
+### Heurística (`heuristics.py`)
 
 Soma, para cada peça, material (homem = 100, dama = 320) + bônus de avanço, controle do centro e guarda da fileira de fundo − penalidade de borda. A avaliação é a diferença entre minhas peças e as do adversário.
 
@@ -78,22 +117,11 @@ Soma, para cada peça, material (homem = 100, dama = 320) + bônus de avanço, c
 
 ---
 
-## Interface de demonstração
-
-`python main.py` abre a janela, onde é possível:
-
-* escolher, para **cada cor**, `Humano`, `Guloso`, `Minimax α-β`, `Minimax puro` ou `MCTS`, **inclusive durante a partida**;
-* ajustar profundidade, ordenação de lances, iterações do MCTS e constante `c`;
-* **Dica** (sugestão do Minimax para o humano), **Desfazer**, **Pausar** e ajustar a pausa entre lances (IA vs IA);
-* ver a **interpretação** da decisão: seta vermelha com o caminho do último lance (X nas peças capturadas), seta azul tracejada com a dica, pontos verdes com os destinos da peça selecionada, e o **ranking dos lances** avaliados pela IA.
-
-Se um lance puder ser feito por mais de um caminho de captura até a mesma casa, a interface usa o primeiro da lista.
-
----
-
 ## Métricas de desempenho
 
-Cada decisão registra: **nós expandidos**, **podas α-β**, **tempo**, **valor do lance**, **profundidade** e, no MCTS, **iterações**. A arena acumula tudo por jogador (`--torneio` imprime o resumo).
+Colocar os gráficos tempo_por_jogada.png e memoria_media.png
+
+Cada decisão registra: **nós expandidos**, **podas α-β**, **tempo**, **valor do lance**, **profundidade** e, no MCTS, **iterações**.
 
 ### Efeito da poda α-β (posição de meio de jogo, mesmo valor de saída nos dois casos)
 
@@ -104,16 +132,9 @@ Cada decisão registra: **nós expandidos**, **podas α-β**, **tempo**, **valor
 | 5 | 2.158 | 223 | 89,7 % |
 | 6 | 10.544 | 625 | 94,1 % |
 
-### Confrontos (4 partidas, cores alternadas, semente fixa)
+### Confrontos
 
-| A | B | Placar (A–B–empates) | Observação |
-|---|---|---|---|
-| Minimax α-β (prof. 5) | Guloso | 4–0–0 | ~546 nós/lance contra ~5 |
-| MCTS (800 iterações) | Guloso | 4–0–0 | ~0,15 s/lance |
-| Minimax α-β (prof. 4) | MCTS (800 iterações) | 0–3–1 | MCTS mais lento (~0,14 s/lance) e mais forte neste ajuste |
-
-> Amostras pequenas e posições dependentes de sorteios: servem como indicação, não como conclusão estatística. Para resultados mais firmes, use mais partidas e várias sementes (`--partidas`, `--semente`).
-
+Colocar os gráficos torneio_resumo.png e confrontos_diretos.png
 
 ## Referências
 
