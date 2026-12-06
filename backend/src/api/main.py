@@ -7,7 +7,7 @@ from src.game.game import CheckersGame
 from src.game.board import Board
 from src.agents.random_agent import RandomAgent
 from src.agents.greedy_agent import GreedyAgent
-#from src.agents.minimax_agent import MinimaxAgent
+from src.agents.minimax_agent import MinimaxAgent
 from src.agents.mcts_agent import MCTSAgent
 
 app = FastAPI(
@@ -37,7 +37,7 @@ def create_agent(agent_name):
     agents = {
         "random": RandomAgent,
         "greedy": GreedyAgent,
-        #"minimax": MinimaxAgent,
+        "minimax": MinimaxAgent,
         "mcts": MCTSAgent,
     }
 

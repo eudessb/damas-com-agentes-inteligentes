@@ -13,7 +13,7 @@ from src.game.board import Board
 
 from src.agents.random_agent import RandomAgent
 from src.agents.greedy_agent import GreedyAgent
-#from src.agents.minimax_agent import MinimaxAgent
+from src.agents.minimax_agent import MinimaxAgent
 from src.agents.mcts_agent import MCTSAgent
 
 
@@ -21,7 +21,7 @@ from src.agents.mcts_agent import MCTSAgent
 AGENTS = {
     "Random": RandomAgent,
     "Greedy": GreedyAgent,
-    #"Minimax": MinimaxAgent,
+    "Minimax": MinimaxAgent,
     "MCTS": MCTSAgent,
 }
 

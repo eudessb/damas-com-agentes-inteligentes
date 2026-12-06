@@ -1,14 +1,16 @@
 import csv
 import random
+
 from itertools import combinations
 from pathlib import Path
 
-from src.agents.greedy_agent import GreedyAgent
-from src.agents.mcts_agent import MCTSAgent
-from src.agents.minimax_agent import MinimaxAgent
-from src.agents.random_agent import RandomAgent
-from src.game.board import Board
 from src.game.game import CheckersGame
+from src.game.board import Board
+
+from src.agents.random_agent import RandomAgent
+from src.agents.greedy_agent import GreedyAgent
+from src.agents.minimax_agent import MinimaxAgent
+from src.agents.mcts_agent import MCTSAgent
 
 # ============================================================
 # CONFIGURAÇÕES
@@ -38,7 +40,6 @@ HEAD_TO_HEAD_FILE = RESULTS_DIR / "confrontos_diretos.csv"
 def play_game(white_agent_name, black_agent_name):
     """
     Executa uma partida completa entre dois agentes.
-
     Retorna um dicionário com os dados da partida.
     """
 

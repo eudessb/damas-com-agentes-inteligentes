@@ -6,38 +6,36 @@ Agente de IA que joga **Damas (regras brasileiras)** contra um humano ou contra 
 
 | Algoritmo | Ideia | Pontos fortes | Limitações |
 |---|---|---|---|
-| **Aleatório** | Escolhe um lance aleatório dentre os possíveis |
-| **Busca Gulosa** | Escolhe o lance cujo estado resultante tem a melhor heurística (horizonte de 1 lance) | Instantâneo | Míope: não antecipa a resposta do adversário |
-| **Minimax + poda α-β** | Busca adversarial de profundidade fixa, com ordenação de lances | Ótimo dentro do horizonte; rápido com a poda | Qualidade depende da heurística e da profundidade |
-| **MCTS (UCT)** | Constrói uma árvore por simulações aleatórias (rollouts) | Não exige heurística refinada; "anytime" | Rollouts aleatórios são ruidosos; precisa de muitas iterações |
+| Busca Gulosa (Greedy) | Escolhe a jogada com melhor avaliação heurística imediata. | Rápida e simples de implementar. | Não considera consequências de longo prazo. |
+| Minimax com poda α-β | Explora uma árvore de jogadas considerando as respostas do adversário. | Planejamento estratégico e redução de estados explorados. | Custo computacional cresce com a profundidade. |
+| MCTS | Utiliza simulações para estimar a qualidade das jogadas. | Não depende de uma árvore de busca com profundidade fixa. | Pode exigir muitas simulações e tempo de processamento. |
 
 ## Como executar
 
+Inicialização do backend e frontend
 ```bash
-# Rodar no terminal
-python3 -m pytest -v #executar na pasta backend para executar todos os arquivos de teste/
-python3 play_match.py #executar na pasta backend para controlar os dois jogadores/
-python3 play_match_random.py #executar na pasta backed para jogar contra o agente random
-
-python3 -m http.server 5500 #executar na pasta frontend/ para criar um servidor local na porta 5500
-
+python3 Damas.py
 http://localhost:5500 #abra no navegador
+```
 
-uvicorn src.api.main:app --reload #executar na pasta backend/ para executar o servidor
+Testes automatizados e partidas
+```bash
+python3 -m pytest -v #executar todos os arquivos de teste
+python3 play_match.py #controlar os dois jogadores
+python3 play_match_random.py #jogar contra o agente random
+```
 
-localhost:8000/docs #pra ver e testar os endpoints 
+Benchmarks e criação dos gráficos (executar na pasta backend/)
+```bash
+python3 -m benchmarks.time_per_move 
+python3 -m benchmarks.tempo_por_jogada #gera os gráficos
+python3 -m benchmarks.memoria_por_jogada #gera os gráficos
 
-python3 -m benchmarks.time_per_move # executar na pasta backend/
-python3 -m benchmarks.tempo_por_jogada # executar na pasta backend/ gera os gráficos
-python3 -m benchmarks.memoria_por_jogada # executar na pasta backend/ gera os gráficos
-
-python3 -m benchmarks.tournament # executar na pasta backend/
-python3 -m benchmarks.resumo_torneio # executar na pasta backend/ gera os gráficos 
-python3 -m benchmarks.confrontos_diretos # executar na pasta backend/ gera os gráficos
-
+python3 -m benchmarks.tournament
+python3 -m benchmarks.resumo_torneio #gera os gráficos 
+python3 -m benchmarks.confrontos_diretos #gera os gráficos
 ```
 ## Estrutura do repositório
-
 ```
 .
 ├── backend/
