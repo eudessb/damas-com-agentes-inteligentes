@@ -48,6 +48,7 @@ class MinimaxAgent(BaseAgent):
         return random.choice(best_moves)
 
     def _minimax(self, board, depth, alpha, beta, maximizing_player, root_player):
+        """Função recursiva para minimax. Desce na árvore até atingir um estado terminal."""
         self.nodes_evaluated += 1
         current_player = root_player if maximizing_player else -root_player
         legal_moves = get_legal_moves(board, current_player)
@@ -57,7 +58,7 @@ class MinimaxAgent(BaseAgent):
         if depth == 0:
             return evaluate_board(board, root_player)
 
-        if maximizing_player:
+        if maximizing_player:  # Lógica para max
             max_eval = float("-inf")
 
             for move in legal_moves:
@@ -74,11 +75,11 @@ class MinimaxAgent(BaseAgent):
                 max_eval = max(max_eval, eval_score)
                 alpha = max(alpha, eval_score)
 
-                if beta <= alpha:
+                if beta <= alpha:  # poda beta
                     break
 
             return max_eval
-        else:
+        else:  # Lógica para min
             min_eval = float("inf")
 
             for move in legal_moves:
@@ -93,7 +94,7 @@ class MinimaxAgent(BaseAgent):
                     beta=beta,
                 )
                 min_eval = min(min_eval, eval_score)
-                beta = min(beta, eval_score)
+                beta = min(beta, eval_score)  # poda alfa
 
                 if beta <= alpha:
                     break
