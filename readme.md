@@ -109,11 +109,11 @@ python3 -m benchmarks.confrontos_diretos #gera os gráficos
 |                 |                                                                                                                                                                   |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **P**erformance | Vencer a partida; secundariamente, material (peças e reis) e eficiência (nós expandidos, tempo por lance)                                                         |
-| **E**nvironment | Tabuleiro 8×8 das Damas brasileiras. Totalmente observável, determinístico, sequencial, estático entre lances, discreto, **multiagente competitivo de soma zero** |
-| **A**ctuators   | Mover uma peça ou executar uma sequência de capturas (um lance completo)                                                                                          |
-| **S**ensors     | Leitura completa do tabuleiro e de quem joga (`estado`)                                                                                                           |
+| **E**nvironment | Jogo de Damas brasileiras em um tabuleiro 8×8. Ambiente totalmente observável, determinístico, sequencial, discreto e multiagente competitivo, com dois jogadores de objetivos opostos. |
+| **A**ctuators   | Executar movimentos legais de peças, incluindo movimentos simples, capturas múltiplas e movimentos de damas, por meio de game.play_move(move).|
+| **S**ensors     | Consultar o estado da partida por meio de game.board, game.current_player, game.get_legal_moves() e das informações de término e resultado da partida.|
 
-**Arquitetura:** agente **baseado em utilidade com busca**. O estado é `(tabuleiro, jogador_da_vez, meios_lances_sem_progresso)`; o conjunto de ações vem de `movimentos_legais`; o modelo de transição é `aplicar_movimento`; a utilidade é `avaliar` (heurística) ou o resultado do jogo. Cada algoritmo é uma política diferente sobre esse mesmo modelo.
+**Arquitetura:** agente baseado em utilidade com busca. O estado é representado pela instância de `CheckersGame`, que contém o tabuleiro (board), o jogador atual (current_player), o histórico e as informações sobre o andamento da partida. O conjunto de ações é obtido por meio de `game.get_legal_moves()`, enquanto as transições de estado são realizadas por `game.play_move(move)`. A avaliação dos estados é feita por funções heurísticas, como as utilizadas pelos agentes de busca, ou pelo resultado da partida, quando ela termina. Cada algoritmo implementa uma estratégia diferente de seleção de movimentos sobre a mesma estrutura de jogo.
 
 ### Regras implementadas (Damas brasileiras)
 
@@ -126,30 +126,24 @@ python3 -m benchmarks.confrontos_diretos #gera os gráficos
 
 ### Heurística (`heuristics.py`)
 
-Soma, para cada peça, material (homem = 100, dama = 320) + bônus de avanço, controle do centro e guarda da fileira de fundo − penalidade de borda. A avaliação é a diferença entre minhas peças e as do adversário.
+1. Material: quantidade de peças e valorização das damas.
+2. Progressão: recompensa peças comuns que avançam em direção à promoção.
+3. Laterais: recompensa peças posicionadas nas colunas 0 e 7.
+4. Controle central: recompensa peças nas linhas 3 e 4 e colunas 2 a 5.
 
 ### Detalhes dos algoritmos
 
-- **Guloso:** gera os sucessores, avalia cada um com `avaliar` e escolhe o melhor (vitória imediata tem prioridade); empates são sorteados.
-- **Minimax α-β:** profundidade em meios-lances; ordenação de lances pela heurística (melhora muito as podas); vitórias mais rápidas valem mais. `usar_poda=false` dá o minimax puro, útil para comparar nós expandidos.
-- **MCTS:** UCT (`c` configurável), expansão de um filho por iteração, rollout aleatório com limite de passos (se truncar, a heurística é convertida em probabilidade via `tanh`); joga o filho mais visitado. A árvore é um dicionário de listas paralelas (sem classes).
+- **Greedy:** avalia apenas os movimentos disponíveis na próxima jogada (uma camada de profundidade), escolhendo aquele que apresenta a melhor avaliação heurística imediata, sem considerar as respostas futuras do adversário.
 
+- **Minimax com poda Alpha-Beta:** explora uma árvore de busca com profundidade fixa de 4 níveis (depth = 4), considerando as possíveis respostas do adversário e utilizando a poda Alpha-Beta para reduzir a quantidade de estados analisados.
+
+- **MCTS (Monte Carlo Tree Search):** utiliza simulações de partidas para estimar a qualidade dos movimentos, construindo uma árvore de busca progressivamente e atualizando as estatísticas dos estados visitados.
+- 
 ---
 
 ## Métricas de desempenho
 
 Colocar os gráficos tempo_por_jogada.png e memoria_media.png
-
-Cada decisão registra: **nós expandidos**, **podas α-β**, **tempo**, **valor do lance**, **profundidade** e, no MCTS, **iterações**.
-
-### Efeito da poda α-β (posição de meio de jogo, mesmo valor de saída nos dois casos)
-
-| Profundidade | Nós (minimax puro) | Nós (α-β + ordenação) | Redução |
-| ------------ | ------------------ | --------------------- | ------- |
-| 3            | 92                 | 32                    | 65,2 %  |
-| 4            | 434                | 59                    | 86,4 %  |
-| 5            | 2.158              | 223                   | 89,7 %  |
-| 6            | 10.544             | 625                   | 94,1 %  |
 
 ### Confrontos
 
