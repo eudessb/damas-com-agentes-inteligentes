@@ -142,12 +142,11 @@ python3 -m benchmarks.confrontos_diretos #gera os gráficos
 ---
 
 ## Métricas de desempenho
-
-Colocar os gráficos tempo_por_jogada.png e memoria_media.png
-
+![Tempo por jogada](assets/tempo_por_jogada.png)
+![Memória média](assets/memoria_media.png)
 ### Confrontos
-
-Colocar os gráficos torneio_resumo.png e confrontos_diretos.png
+![Resultado do torneio](assets/torneio_resumo.png)
+![Heatmap dos confrontos](assets/confrontos_diretos.png)
 
 ## Referências
 
