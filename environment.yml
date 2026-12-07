@@ -1,0 +1,7 @@
+name: damas_ia_env
+channels:
+  - defaults
+dependencies:
+  - python=3.9
+  - fastapi
+  - uvicorn
